@@ -28,7 +28,10 @@ def main() -> None:
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
-    target.write_text(line, encoding="utf-8")
+    # Atomic write: a reader never sees a half-written file.
+    tmp = target.with_suffix(".tmp")
+    tmp.write_text(line, encoding="utf-8")
+    os.replace(tmp, target)
 
     # Round-trip check: what was written must be byte-identical.
     back = target.read_text(encoding="utf-8")
